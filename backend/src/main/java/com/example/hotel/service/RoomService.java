@@ -8,6 +8,7 @@ import com.example.hotel.exception.AppException;
 import com.example.hotel.repository.BookingRepository;
 import com.example.hotel.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -37,6 +38,13 @@ public class RoomService {
             return roomRepository.findAllByOrderByRoomNumberAsc();
         }
         return roomRepository.findByStatusNotOrderByRoomNumberAsc(RoomStatus.INACTIVE);
+    }
+
+    /**
+     * Phòng nổi bật: các phòng đang hoạt động có nhiều lượt đặt nhất (tính cả đơn đã hủy).
+     */
+    public List<Room> getFeaturedRooms(int limit) {
+        return roomRepository.findMostBooked(RoomStatus.AVAILABLE, PageRequest.of(0, limit));
     }
 
     /**

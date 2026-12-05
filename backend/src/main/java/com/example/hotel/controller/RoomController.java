@@ -44,6 +44,12 @@ public class RoomController {
         return roomService.getAllRooms(isAdmin(session));
     }
 
+    // GET /api/rooms/featured?limit=3  – Phòng nổi bật (đặt nhiều nhất)
+    @GetMapping("/featured")
+    public List<Room> getFeaturedRooms(@RequestParam(defaultValue = "3") int limit) {
+        return roomService.getFeaturedRooms(Math.min(Math.max(limit, 1), 20)); // giới hạn 1..20
+    }
+
     // GET /api/rooms/available?checkIn=2026-11-20&checkOut=2026-11-22&guests=2  – Tìm phòng trống
     @GetMapping("/available")
     public List<Room> searchAvailableRooms(

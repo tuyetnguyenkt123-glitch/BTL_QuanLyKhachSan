@@ -2,7 +2,10 @@ package com.example.hotel.repository;
 
 import com.example.hotel.entity.Room;
 import com.example.hotel.entity.RoomStatus;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -27,4 +30,16 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     boolean existsByRoomNumberAndIdNot(String roomNumber, Long id);
 
     long countByStatus(RoomStatus status);
+
+    /**
+     * Phòng được đặt NHIỀU NHẤT (dùng cho "Phòng nổi bật" ở trang chủ).
+     * - Chỉ lấy phòng có trạng thái :status (AVAILABLE)
+     * - Đếm TẤT CẢ đơn của mỗi phòng (kể cả đơn đã hủy)
+     * - Bằng lượt đặt thì xếp theo số phòng
+     * - Pageable quyết định lấy bao nhiêu phòng (VD: PageRequest.of(0, 3) -> 3 phòng đầu)
+     */
+    @Query("SELECT r FROM Room r WHERE r.status = :status " +
+           "ORDER BY (SELECT COUNT(b) FROM Booking b WHERE b.room = r) DESC, " +
+           "r.roomNumber ASC")
+    List<Room> findMostBooked(@Param("status") RoomStatus status, Pageable pageable);
 }

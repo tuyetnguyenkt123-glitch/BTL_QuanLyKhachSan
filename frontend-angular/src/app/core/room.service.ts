@@ -16,6 +16,11 @@ export class RoomService {
     return firstValueFrom(this.http.get<Room[]>(`${API_URL}/rooms`));
   }
 
+  // GET /api/rooms/featured?limit=3 -> phòng nổi bật (được đặt nhiều nhất)
+  getFeaturedRooms(limit = 3): Promise<Room[]> {
+    return firstValueFrom(this.http.get<Room[]>(`${API_URL}/rooms/featured`, { params: { limit } }));
+  }
+
   // GET /api/rooms/{id} -> chi tiết 1 phòng
   getRoomById(id: number | string): Promise<Room> {
     return firstValueFrom(this.http.get<Room>(`${API_URL}/rooms/${id}`));

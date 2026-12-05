@@ -1,11 +1,12 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../core/admin.service';
 import { getErrorMessage } from '../../core/api';
-import { PricePipe, VnDatePipe } from '../../core/format.pipes';
-import { BOOKING_STATUS, formatPrice } from '../../core/format';
 import { DashboardStatsResponse } from '../../core/dto';
+import { BOOKING_STATUS } from '../../core/format';
+import { PricePipe, VnDatePipe } from '../../core/format.pipes';
 import { Booking } from '../../core/models';
+import { StatCardComponent } from '../../shared/stat-card.component';
 
 /**
  * DASHBOARD ADMIN: /admin
@@ -14,7 +15,7 @@ import { Booking } from '../../core/models';
  */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, PricePipe, VnDatePipe],
+  imports: [RouterLink, PricePipe, VnDatePipe, StatCardComponent],
   templateUrl: './dashboard.page.html',
 })
 export class DashboardPage implements OnInit {
@@ -24,22 +25,6 @@ export class DashboardPage implements OnInit {
   readonly stats = signal<DashboardStatsResponse | null>(null);
   readonly recentBookings = signal<Booking[]>([]);
   readonly error = signal('');
-
-  // Dữ liệu cho 4 ô thống kê
-  readonly cards = computed(() => {
-    const s = this.stats();
-    if (!s) return [];
-    return [
-      { title: 'Tổng phòng', value: s.totalRooms, sub: `${s.availableRooms} phòng đang hoạt động`, icon: 'bi-door-open', color: 'primary' },
-      {
-        title: 'Tổng booking', value: s.totalBookings,
-        sub: `${s.pendingBookings} chờ xác nhận · ${s.confirmedBookings} đã xác nhận · ${s.completedBookings} hoàn thành · ${s.cancelledBookings} đã hủy`,
-        icon: 'bi-journal-check', color: 'success',
-      },
-      { title: 'Khách hàng', value: s.totalCustomers, sub: 'tài khoản đã đăng ký', icon: 'bi-people', color: 'warning' },
-      { title: 'Doanh thu', value: formatPrice(s.revenue), sub: 'từ các đơn đã xác nhận và hoàn thành', icon: 'bi-cash-coin', color: 'danger' },
-    ];
-  });
 
   async ngOnInit(): Promise<void> {
     try {

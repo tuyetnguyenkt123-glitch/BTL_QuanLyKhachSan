@@ -20,6 +20,9 @@ GET {{host}}/rooms
 ### 2. Chi tiết phòng id = 3 (Deluxe 201)
 GET {{host}}/rooms/3
 
+### 2b. Phòng nổi bật: 3 phòng đang hoạt động được đặt nhiều nhất (tính cả đơn đã hủy)
+GET {{host}}/rooms/featured?limit=3
+
 ### 3. Tìm phòng trống 10/01 -> 12/01/2027 cho 2 người
 GET {{host}}/rooms/available?checkIn=2027-01-10&checkOut=2027-01-12&guests=2
 

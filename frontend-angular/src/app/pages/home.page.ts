@@ -26,12 +26,10 @@ export class HomePage implements OnInit {
 
   readonly rooms = signal<Room[]>([]);
 
-  // ngOnInit: chạy 1 lần khi trang vừa mở -> gọi API lấy danh sách phòng
+  // ngOnInit: chạy 1 lần khi trang vừa mở -> lấy 3 phòng được đặt nhiều nhất làm "phòng nổi bật"
   async ngOnInit(): Promise<void> {
     try {
-      const data = await this.roomService.getAllRooms();
-      // Chỉ lấy 3 phòng đang hoạt động để làm "phòng nổi bật"
-      this.rooms.set(data.filter((room) => room.status === 'AVAILABLE').slice(0, 3));
+      this.rooms.set(await this.roomService.getFeaturedRooms(3));
     } catch {
       this.rooms.set([]); // lỗi thì không hiển thị phòng nổi bật
     }
