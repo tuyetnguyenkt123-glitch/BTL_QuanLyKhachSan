@@ -61,38 +61,3 @@ export interface AppNotification {
   read: boolean;
   createdAt: string;
 }
-
-export interface Stats {
-  totalRooms: number;
-  availableRooms: number;
-  totalBookings: number;
-  pendingBookings: number;
-  confirmedBookings: number;
-  completedBookings: number;
-  cancelledBookings: number;
-  totalCustomers: number;
-  revenue: number;
-}
-
-// Dữ liệu gửi lên khi đặt phòng
-export interface BookingRequest {
-  roomId: number;
-  checkIn: string;
-  checkOut: string;
-  numberOfGuests: number;
-  guestName: string;
-  guestPhone: string;
-  guestEmail: string | null;
-}
-
-// Dữ liệu form thêm / sửa phòng
-export interface RoomRequest {
-  roomNumber: string;
-  roomType: string;
-  price: number;
-  capacity: number;
-  description: string;
-  amenities: string;
-  image: string;
-  status: RoomStatus;
-}

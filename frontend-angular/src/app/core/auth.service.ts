@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
+import { LoginRequest, MessageResponse, RegisterRequest } from './dto';
 import { User } from './models';
 
 /**
@@ -52,20 +53,21 @@ export class AuthService {
 
   // POST /api/auth/login -> trả về thông tin user
   async login(email: string, password: string): Promise<User> {
-    const data = await firstValueFrom(this.http.post<User>(`${API_URL}/auth/login`, { email, password }));
+    const body: LoginRequest = { email, password };
+    const data = await firstValueFrom(this.http.post<User>(`${API_URL}/auth/login`, body));
     this.saveUser(data);
     return data;
   }
 
   // POST /api/auth/register
-  register(data: { fullName: string; email: string; phone: string; password: string }): Promise<unknown> {
-    return firstValueFrom(this.http.post(`${API_URL}/auth/register`, data));
+  register(data: RegisterRequest): Promise<User> {
+    return firstValueFrom(this.http.post<User>(`${API_URL}/auth/register`, data));
   }
 
   // POST /api/auth/logout rồi xóa user
   async logout(): Promise<void> {
     try {
-      await firstValueFrom(this.http.post(`${API_URL}/auth/logout`, {}));
+      await firstValueFrom(this.http.post<MessageResponse>(`${API_URL}/auth/logout`, {}));
     } catch {
       // phiên đã hết hạn sẵn thì bỏ qua lỗi
     }

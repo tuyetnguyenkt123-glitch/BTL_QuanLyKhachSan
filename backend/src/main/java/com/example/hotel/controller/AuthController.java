@@ -2,6 +2,7 @@ package com.example.hotel.controller;
 
 import com.example.hotel.config.AuthInterceptor;
 import com.example.hotel.dto.LoginRequest;
+import com.example.hotel.dto.MessageResponse;
 import com.example.hotel.dto.RegisterRequest;
 import com.example.hotel.entity.User;
 import com.example.hotel.service.AuthService;
@@ -11,7 +12,6 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
 
 /**
  * API ĐĂNG KÝ / ĐĂNG NHẬP / ĐĂNG XUẤT
@@ -49,9 +49,9 @@ public class AuthController {
 
     // POST /api/auth/logout  – Đăng xuất: hủy Session
     @PostMapping("/logout")
-    public Map<String, String> logout(HttpSession session) {
+    public MessageResponse logout(HttpSession session) {
         session.invalidate();
-        return Map.of("message", "Đăng xuất thành công");
+        return new MessageResponse("Đăng xuất thành công");
     }
 
     // GET /api/auth/me  – Lấy user đang đăng nhập (frontend gọi khi tải lại trang)

@@ -3,6 +3,7 @@ package com.example.hotel.controller;
 import com.example.hotel.config.AuthInterceptor;
 import com.example.hotel.dto.BookingRequest;
 import com.example.hotel.dto.CancelRequest;
+import com.example.hotel.dto.MessageResponse;
 import com.example.hotel.dto.ReviewRequest;
 import com.example.hotel.entity.Booking;
 import com.example.hotel.entity.Review;
@@ -14,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * API ĐẶT PHÒNG
@@ -104,8 +104,8 @@ public class BookingController {
 
     // DELETE /api/bookings/{id}  – Xóa đơn (chỉ đơn đã hủy)
     @DeleteMapping("/{id}")
-    public Map<String, String> deleteBooking(@PathVariable Long id) {
+    public MessageResponse deleteBooking(@PathVariable Long id) {
         bookingService.deleteBooking(id);
-        return Map.of("message", "Đã xóa đơn đặt phòng");
+        return new MessageResponse("Đã xóa đơn đặt phòng");
     }
 }

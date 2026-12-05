@@ -4,7 +4,8 @@ import { AdminService } from '../../core/admin.service';
 import { getErrorMessage } from '../../core/api';
 import { PricePipe, VnDatePipe } from '../../core/format.pipes';
 import { BOOKING_STATUS, formatPrice } from '../../core/format';
-import { Booking, Stats } from '../../core/models';
+import { DashboardStatsResponse } from '../../core/dto';
+import { Booking } from '../../core/models';
 
 /**
  * DASHBOARD ADMIN: /admin
@@ -20,7 +21,7 @@ export class DashboardPage implements OnInit {
   private adminService = inject(AdminService);
 
   readonly STATUS = BOOKING_STATUS;
-  readonly stats = signal<Stats | null>(null);
+  readonly stats = signal<DashboardStatsResponse | null>(null);
   readonly recentBookings = signal<Booking[]>([]);
   readonly error = signal('');
 

@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { UpdateProfileRequest } from '../core/dto';
 import { getErrorMessage } from '../core/api';
 import { AuthService } from '../core/auth.service';
 import { ConfirmService } from '../core/confirm.service';
@@ -25,7 +26,7 @@ export class ProfilePage implements OnInit {
   private router = inject(Router);
 
   readonly profile = signal<User | null>(null);
-  form = { fullName: '', phone: '' };
+  form: UpdateProfileRequest = { fullName: '', phone: '' };
   readonly message = signal('');
   readonly error = signal('');
   readonly saving = signal(false);

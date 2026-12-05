@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
+import { MessageResponse } from './dto';
 import { AppNotification } from './models';
 
 /**
@@ -29,7 +30,7 @@ export class NotificationService {
   }
 
   // PUT /api/notifications/read-all -> đánh dấu tất cả đã đọc
-  markAllAsRead(): Promise<unknown> {
-    return firstValueFrom(this.http.put(`${API_URL}/notifications/read-all`, {}));
+  markAllAsRead(): Promise<MessageResponse> {
+    return firstValueFrom(this.http.put<MessageResponse>(`${API_URL}/notifications/read-all`, {}));
   }
 }

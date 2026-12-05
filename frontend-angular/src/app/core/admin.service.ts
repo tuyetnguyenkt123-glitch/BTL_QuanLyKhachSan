@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
-import { Booking, Review, Room, RoomRequest, Stats } from './models';
+import { CancelRequest, DashboardStatsResponse, MessageResponse, RoomRequest, UploadResponse } from './dto';
+import { Booking, Review, Room } from './models';
 
 /**
  * Các hàm gọi API chỉ dành cho ADMIN.
@@ -15,8 +16,8 @@ export class AdminService {
   // ===================== DASHBOARD =====================
 
   // GET /api/admin/stats
-  getStats(): Promise<Stats> {
-    return firstValueFrom(this.http.get<Stats>(`${API_URL}/admin/stats`));
+  getStats(): Promise<DashboardStatsResponse> {
+    return firstValueFrom(this.http.get<DashboardStatsResponse>(`${API_URL}/admin/stats`));
   }
 
   // ===================== QUẢN LÝ PHÒNG =====================
@@ -31,17 +32,17 @@ export class AdminService {
     return firstValueFrom(this.http.put<Room>(`${API_URL}/rooms/${id}`, room));
   }
 
-  // DELETE /api/rooms/{id} -> xóa hoặc chuyển sang ngừng kinh doanh, trả về { message }
-  deleteRoom(id: number): Promise<{ message: string }> {
-    return firstValueFrom(this.http.delete<{ message: string }>(`${API_URL}/rooms/${id}`));
+  // DELETE /api/rooms/{id} -> xóa hoặc chuyển sang ngừng kinh doanh, trả về MessageResponse
+  deleteRoom(id: number): Promise<MessageResponse> {
+    return firstValueFrom(this.http.delete<MessageResponse>(`${API_URL}/rooms/${id}`));
   }
 
-  // POST /api/rooms/upload -> upload ảnh, trả về { url: "/uploads/abc.jpg" }
+  // POST /api/rooms/upload -> upload ảnh, trả về UploadResponse { url: "/uploads/abc.jpg" }
   // FormData: cách gửi file lên server (giống form có <input type="file">)
-  uploadImage(file: File): Promise<{ url: string }> {
+  uploadImage(file: File): Promise<UploadResponse> {
     const formData = new FormData();
     formData.append('file', file); // tên "file" phải trùng @RequestParam("file") ở backend
-    return firstValueFrom(this.http.post<{ url: string }>(`${API_URL}/rooms/upload`, formData));
+    return firstValueFrom(this.http.post<UploadResponse>(`${API_URL}/rooms/upload`, formData));
   }
 
   // ===================== QUẢN LÝ ĐƠN =====================
@@ -63,7 +64,8 @@ export class AdminService {
 
   // PUT /api/bookings/{id}/cancel -> hủy / từ chối đơn, bắt buộc có lý do (gửi thông báo cho khách)
   cancelBooking(id: number, reason: string): Promise<Booking> {
-    return firstValueFrom(this.http.put<Booking>(`${API_URL}/bookings/${id}/cancel`, { reason }));
+    const body: CancelRequest = { reason };
+    return firstValueFrom(this.http.put<Booking>(`${API_URL}/bookings/${id}/cancel`, body));
   }
 
   // PUT /api/bookings/{id}/complete -> đánh dấu hoàn thành
@@ -72,8 +74,8 @@ export class AdminService {
   }
 
   // DELETE /api/bookings/{id} -> xóa đơn (chỉ đơn đã hủy)
-  deleteBooking(id: number): Promise<unknown> {
-    return firstValueFrom(this.http.delete(`${API_URL}/bookings/${id}`));
+  deleteBooking(id: number): Promise<MessageResponse> {
+    return firstValueFrom(this.http.delete<MessageResponse>(`${API_URL}/bookings/${id}`));
   }
 
   // ===================== ĐÁNH GIÁ =====================

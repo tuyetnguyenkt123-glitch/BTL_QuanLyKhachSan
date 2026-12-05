@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminService } from '../../core/admin.service';
+import { RoomRequest } from '../../core/dto';
 import { getErrorMessage, getImageUrl } from '../../core/api';
 import { RoomStatus } from '../../core/models';
 import { RoomService } from '../../core/room.service';
@@ -104,7 +105,7 @@ export class RoomFormPage implements OnInit {
     }
 
     // Đổi giá và sức chứa sang số trước khi gửi
-    const data = { ...this.form, price: Number(this.form.price), capacity: Number(this.form.capacity) };
+    const data: RoomRequest = { ...this.form, price: Number(this.form.price), capacity: Number(this.form.capacity) };
 
     this.error.set('');
     this.saving.set(true);

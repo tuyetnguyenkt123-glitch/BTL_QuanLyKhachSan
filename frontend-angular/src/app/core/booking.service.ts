@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
-import { Booking, BookingRequest, Review } from './models';
+import { BookingRequest, ReviewRequest } from './dto';
+import { Booking, Review } from './models';
 
 /**
  * Các hàm gọi API ĐẶT PHÒNG (phía khách hàng).
@@ -32,7 +33,7 @@ export class BookingService {
   }
 
   // POST /api/bookings/my-bookings/{id}/review -> đánh giá đơn đã hoàn thành
-  reviewBooking(id: number, data: { rating: number; comment: string }): Promise<Review> {
+  reviewBooking(id: number, data: ReviewRequest): Promise<Review> {
     return firstValueFrom(this.http.post<Review>(`${API_URL}/bookings/my-bookings/${id}/review`, data));
   }
 }

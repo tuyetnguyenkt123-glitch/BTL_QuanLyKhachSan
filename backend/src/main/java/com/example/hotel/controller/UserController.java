@@ -1,6 +1,7 @@
 package com.example.hotel.controller;
 
 import com.example.hotel.config.AuthInterceptor;
+import com.example.hotel.dto.MessageResponse;
 import com.example.hotel.dto.UpdateProfileRequest;
 import com.example.hotel.entity.User;
 import com.example.hotel.service.UserService;
@@ -9,7 +10,6 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
 
 /**
  * API THÔNG TIN CÁ NHÂN (phải đăng nhập)
@@ -41,9 +41,9 @@ public class UserController {
 
     // DELETE /api/users/profile  – Xóa tài khoản, xóa xong thì đăng xuất luôn
     @DeleteMapping("/profile")
-    public Map<String, String> deleteAccount(HttpSession session) {
+    public MessageResponse deleteAccount(HttpSession session) {
         userService.deleteAccount(getCurrentUserId(session));
         session.invalidate();
-        return Map.of("message", "Đã xóa tài khoản");
+        return new MessageResponse("Đã xóa tài khoản");
     }
 }

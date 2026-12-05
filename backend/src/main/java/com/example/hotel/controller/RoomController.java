@@ -1,7 +1,9 @@
 package com.example.hotel.controller;
 
 import com.example.hotel.config.AuthInterceptor;
+import com.example.hotel.dto.MessageResponse;
 import com.example.hotel.dto.RoomRequest;
+import com.example.hotel.dto.UploadResponse;
 import com.example.hotel.entity.Room;
 import com.example.hotel.service.FileService;
 import com.example.hotel.service.RoomService;
@@ -14,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 /**
  * API PHÒNG
@@ -72,16 +73,16 @@ public class RoomController {
 
     // DELETE /api/rooms/{id}  – Xóa / ngừng kinh doanh phòng (Admin)
     @DeleteMapping("/{id}")
-    public Map<String, String> deleteRoom(@PathVariable Long id) {
+    public MessageResponse deleteRoom(@PathVariable Long id) {
         String message = roomService.deleteRoom(id);
-        return Map.of("message", message);
+        return new MessageResponse(message);
     }
 
     // POST /api/rooms/upload  – Upload ảnh phòng (Admin), gửi dạng form-data với key "file"
     // Trả về: { "url": "/uploads/abc.jpg" } -> frontend đưa url này vào ô "image" của form phòng
     @PostMapping("/upload")
-    public Map<String, String> uploadImage(@RequestParam("file") MultipartFile file) {
+    public UploadResponse uploadImage(@RequestParam("file") MultipartFile file) {
         String url = fileService.saveImage(file);
-        return Map.of("url", url);
+        return new UploadResponse(url);
     }
 }

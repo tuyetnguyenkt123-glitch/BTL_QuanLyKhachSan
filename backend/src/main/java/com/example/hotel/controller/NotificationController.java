@@ -1,6 +1,7 @@
 package com.example.hotel.controller;
 
 import com.example.hotel.config.AuthInterceptor;
+import com.example.hotel.dto.MessageResponse;
 import com.example.hotel.entity.Notification;
 import com.example.hotel.service.NotificationService;
 import jakarta.servlet.http.HttpSession;
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * API THÔNG BÁO của khách hàng (phải đăng nhập).
@@ -39,8 +39,8 @@ public class NotificationController {
 
     // PUT /api/notifications/read-all  – Đánh dấu tất cả đã đọc
     @PutMapping("/read-all")
-    public Map<String, String> markAllAsRead(HttpSession session) {
+    public MessageResponse markAllAsRead(HttpSession session) {
         notificationService.markAllAsRead(getCurrentUserId(session));
-        return Map.of("message", "Đã đánh dấu tất cả là đã đọc");
+        return new MessageResponse("Đã đánh dấu tất cả là đã đọc");
     }
 }

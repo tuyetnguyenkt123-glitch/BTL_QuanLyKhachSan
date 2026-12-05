@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { MessageResponse } from './dto';
 
 // Địa chỉ backend Spring Boot
 export const BACKEND_URL = 'http://localhost:8080';
@@ -6,12 +7,13 @@ export const API_URL = BACKEND_URL + '/api';
 
 /**
  * Lấy câu thông báo lỗi để hiển thị cho người dùng.
- * Backend luôn trả lỗi dạng { "message": "..." }
+ * Backend luôn trả lỗi dạng MessageResponse { "message": "..." }
  */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
-    if (error.error && error.error.message) {
-      return error.error.message;
+    const body = error.error as MessageResponse | null;
+    if (body?.message) {
+      return body.message;
     }
     if (error.status === 0) {
       return 'Không kết nối được tới server. Hãy kiểm tra backend đã chạy chưa.';

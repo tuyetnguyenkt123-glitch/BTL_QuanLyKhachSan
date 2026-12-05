@@ -1,5 +1,6 @@
 package com.example.hotel.controller;
 
+import com.example.hotel.dto.DashboardStatsResponse;
 import com.example.hotel.entity.Review;
 import com.example.hotel.service.AdminService;
 import com.example.hotel.service.ReviewService;
@@ -9,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * API dành riêng cho ADMIN: Dashboard + xem đánh giá.
@@ -26,7 +26,7 @@ public class AdminController {
 
     // GET /api/admin/stats  – Số liệu thống kê
     @GetMapping("/stats")
-    public Map<String, Object> getStats() {
+    public DashboardStatsResponse getStats() {
         return adminService.getStats();
     }
 

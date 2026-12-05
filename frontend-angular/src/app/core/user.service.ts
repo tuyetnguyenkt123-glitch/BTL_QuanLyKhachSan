@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
+import { MessageResponse, UpdateProfileRequest } from './dto';
 import { User } from './models';
 
 /**
@@ -18,12 +19,12 @@ export class UserService {
   }
 
   // PUT /api/users/profile -> data = { fullName, phone }
-  updateProfile(data: { fullName: string; phone: string }): Promise<User> {
+  updateProfile(data: UpdateProfileRequest): Promise<User> {
     return firstValueFrom(this.http.put<User>(`${API_URL}/users/profile`, data));
   }
 
   // DELETE /api/users/profile -> xóa tài khoản của chính mình
-  deleteAccount(): Promise<unknown> {
-    return firstValueFrom(this.http.delete(`${API_URL}/users/profile`));
+  deleteAccount(): Promise<MessageResponse> {
+    return firstValueFrom(this.http.delete<MessageResponse>(`${API_URL}/users/profile`));
   }
 }
