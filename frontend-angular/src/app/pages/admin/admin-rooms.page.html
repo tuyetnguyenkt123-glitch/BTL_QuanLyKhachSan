@@ -1,0 +1,79 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0">Quản lý phòng</h3>
+  <a routerLink="/admin/rooms/add" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Thêm phòng</a>
+</div>
+
+@if (message()) {
+  <div class="alert alert-success d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-check-circle me-2"></i>{{ message() }}</span>
+    <button type="button" class="btn-close" (click)="message.set('')"></button>
+  </div>
+}
+@if (error()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span>{{ error() }}</span>
+    <button type="button" class="btn-close" (click)="error.set('')"></button>
+  </div>
+}
+
+<!-- POPUP XÁC NHẬN XÓA -->
+@if (roomToDelete(); as room) {
+  <app-modal title="Xác nhận xóa phòng" (closed)="!deleting() && roomToDelete.set(null)">
+    <p class="mb-2">Bạn có muốn xóa phòng <strong>{{ room.roomNumber }}</strong> không?</p>
+    <small class="text-muted">
+      Nếu phòng đã có đơn đặt, hệ thống sẽ chuyển phòng sang "Ngừng kinh doanh" thay vì xóa hẳn.
+    </small>
+    <div modal-footer>
+      <button type="button" class="btn btn-secondary me-2" [disabled]="deleting()" (click)="roomToDelete.set(null)">Hủy</button>
+      <button type="button" class="btn btn-danger" [disabled]="deleting()" (click)="confirmDelete()">
+        {{ deleting() ? 'Đang xóa...' : 'Xóa' }}
+      </button>
+    </div>
+  </app-modal>
+}
+
+<div class="card form-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Mã</th>
+          <th>Ảnh</th>
+          <th>Số phòng</th>
+          <th>Loại phòng</th>
+          <th>Sức chứa</th>
+          <th class="text-end">Giá / đêm</th>
+          <th>Trạng thái</th>
+          <th class="text-center">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="8" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>
+        } @else {
+          @for (room of rooms(); track room.id) {
+            <tr>
+              <td>{{ room.id }}</td>
+              <td><img [src]="getImageUrl(room.image)" alt="" class="admin-thumb" /></td>
+              <td class="fw-semibold">{{ room.roomNumber }}</td>
+              <td>{{ room.roomType }}</td>
+              <td>{{ room.capacity }} người</td>
+              <td class="text-end">{{ room.price | price }}</td>
+              <td><span class="badge" [class]="'bg-' + STATUS[room.status].color">{{ STATUS[room.status].label }}</span></td>
+              <td class="text-center text-nowrap">
+                <a [routerLink]="['/admin/rooms/edit', room.id]" class="btn btn-sm btn-outline-primary me-1">
+                  <i class="bi bi-pencil"></i> Sửa
+                </a>
+                <button class="btn btn-sm btn-outline-danger" (click)="roomToDelete.set(room)">
+                  <i class="bi bi-trash"></i> Xóa
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="text-center text-muted py-3">Chưa có phòng nào</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

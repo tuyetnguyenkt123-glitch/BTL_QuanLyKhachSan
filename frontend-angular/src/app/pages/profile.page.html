@@ -1,0 +1,50 @@
+@if (!profile() && !error()) {
+  <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+} @else {
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card form-card">
+          <div class="card-body p-4">
+            <h3 class="fw-bold mb-4"><i class="bi bi-person-circle me-2"></i>Thông tin cá nhân</h3>
+
+            @if (message()) {
+              <div class="alert alert-success">{{ message() }}</div>
+            }
+            @if (error()) {
+              <div class="alert alert-danger">{{ error() }}</div>
+            }
+
+            @if (profile(); as profile) {
+              <form (ngSubmit)="handleUpdate()">
+                <div class="mb-3">
+                  <label class="form-label">Họ tên</label>
+                  <input name="fullName" class="form-control" [(ngModel)]="form.fullName" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Email</label>
+                  <input class="form-control" [value]="profile.email" disabled />
+                  <div class="form-text">Email dùng để đăng nhập nên không thể thay đổi.</div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Số điện thoại</label>
+                  <input name="phone" class="form-control" [(ngModel)]="form.phone" />
+                </div>
+                <p class="text-muted small">Ngày tạo tài khoản: {{ profile.createdAt | vnDate }}</p>
+
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                    <i class="bi bi-save me-1"></i>{{ saving() ? 'Đang lưu...' : 'Cập nhật' }}
+                  </button>
+                  <button type="button" class="btn btn-outline-danger ms-auto" (click)="handleDelete()">
+                    <i class="bi bi-trash me-1"></i>Xóa tài khoản
+                  </button>
+                </div>
+              </form>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

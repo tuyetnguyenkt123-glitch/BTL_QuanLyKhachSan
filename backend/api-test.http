@@ -1,0 +1,357 @@
+### =====================================================================
+### FILE TEST API – chạy trực tiếp trong IntelliJ IDEA (Ultimate) hoặc
+### VS Code (cài extension "REST Client" của Huachao Mao).
+### Bấm "Send Request" / "Run" phía trên mỗi request.
+### Cookie Session (JSESSIONID) được tự động giữ lại giữa các request,
+### nên sau khi gọi Login thì các request sau được tính là đã đăng nhập.
+### =====================================================================
+
+@host = http://localhost:8080/api
+
+### id đơn dùng cho các request Hủy / Xác nhận / Đánh giá bên dưới.
+### Sau khi chạy request 12 (Đặt phòng), sửa giá trị này thành "id" trong kết quả trả về.
+@bookingId = 6
+
+### ---------------- PHÒNG (không cần đăng nhập) ----------------
+
+### 1. Danh sách phòng (khách không thấy phòng 103 INACTIVE)
+GET {{host}}/rooms
+
+### 2. Chi tiết phòng id = 3 (Deluxe 201)
+GET {{host}}/rooms/3
+
+### 3. Tìm phòng trống 10/01 -> 12/01/2027 cho 2 người
+GET {{host}}/rooms/available?checkIn=2027-01-10&checkOut=2027-01-12&guests=2
+
+### 4. Tìm phòng – lỗi: check-out trước check-in
+GET {{host}}/rooms/available?checkIn=2027-01-15&checkOut=2027-01-13&guests=2
+
+### 5. Tra cứu đơn theo mã
+GET {{host}}/bookings/BK20261110001
+
+### 6. Tra cứu đơn – mã không tồn tại
+GET {{host}}/bookings/BK00000000000
+
+### ---------------- ĐĂNG KÝ / ĐĂNG NHẬP ----------------
+
+### 7. Đăng ký tài khoản mới
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Phạm Thị Dung",
+  "email": "dung@gmail.com",
+  "phone": "0933111222",
+  "password": "123456"
+}
+
+### 8. Đăng ký – lỗi email đã tồn tại
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Test",
+  "email": "an@gmail.com",
+  "phone": "0900000001",
+  "password": "123456"
+}
+
+### 9. Đặt phòng khi CHƯA đăng nhập -> lỗi 401
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "checkIn": "2027-01-10",
+  "checkOut": "2027-01-12",
+  "numberOfGuests": 2,
+  "guestName": "Nguyễn Văn An",
+  "guestPhone": "0912345678",
+  "guestEmail": "an@gmail.com"
+}
+
+### 10. Đăng nhập khách hàng
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "an@gmail.com",
+  "password": "123456"
+}
+
+### 11. Xem user đang đăng nhập
+GET {{host}}/auth/me
+
+### ---------------- KHÁCH HÀNG (đã đăng nhập ở bước 10) ----------------
+
+### 12. Đặt phòng 101 từ 10/01 -> 12/01/2027 (2 đêm x 500.000 = 1.000.000)
+###     -> status = "PENDING" (chờ Sunrise Hotel xác nhận) + tạo 1 thông báo
+###     Ghi lại "id" trong kết quả vào biến @bookingId ở đầu file
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "checkIn": "2027-01-10",
+  "checkOut": "2027-01-12",
+  "numberOfGuests": 2,
+  "guestName": "Nguyễn Văn An",
+  "guestPhone": "0912345678",
+  "guestEmail": "an@gmail.com"
+}
+
+### 13. Đặt TRÙNG lịch phòng 101 (11/01 -> 13/01) -> lỗi "Phòng không còn trống" (đơn PENDING vẫn giữ phòng)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "checkIn": "2027-01-11",
+  "checkOut": "2027-01-13",
+  "numberOfGuests": 1,
+  "guestName": "Nguyễn Văn An",
+  "guestPhone": "0912345678"
+}
+
+### 14. Đặt phòng vượt sức chứa (phòng 101 tối đa 2 người) -> lỗi
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "checkIn": "2027-01-20",
+  "checkOut": "2027-01-21",
+  "numberOfGuests": 5,
+  "guestName": "Nguyễn Văn An",
+  "guestPhone": "0912345678"
+}
+
+### 15. Lịch sử đặt phòng của tôi (mỗi đơn kèm "cancelReason" và "review" nếu có)
+GET {{host}}/bookings/my-bookings
+
+### 16. Thông báo của tôi (mới nhất trước) – có thông báo "đã đặt thành công ... chờ Sunrise Hotel xác nhận"
+GET {{host}}/notifications
+
+### 17. Đánh dấu tất cả thông báo đã đọc
+PUT {{host}}/notifications/read-all
+
+### 18. Khách tự hủy đơn vừa đặt (đơn PENDING/CONFIRMED và trước ngày check-in) -> status = "CANCELLED"
+PUT {{host}}/bookings/my-bookings/{{bookingId}}/cancel
+
+### 19. Hủy lại đơn đã hủy -> lỗi "Chỉ hủy được đơn đang chờ xác nhận hoặc đã xác nhận..."
+PUT {{host}}/bookings/my-bookings/{{bookingId}}/cancel
+
+### 20. Đánh giá đơn chưa hoàn thành -> lỗi "Chỉ đánh giá được đơn đã hoàn thành"
+POST {{host}}/bookings/my-bookings/{{bookingId}}/review
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Rất tốt"
+}
+
+### 21. Xem thông tin cá nhân
+GET {{host}}/users/profile
+
+### 22. Cập nhật thông tin cá nhân
+PUT {{host}}/users/profile
+Content-Type: application/json
+
+{
+  "fullName": "Nguyễn Văn An",
+  "phone": "0912000111"
+}
+
+### 23. Khách hàng gọi API Admin -> lỗi 403
+PUT {{host}}/bookings/{{bookingId}}/confirm
+
+### 24. Đặt lại phòng 101 cùng khoảng ngày (đơn ở bước 18 đã hủy nên phòng trống trở lại) -> thành công
+###     Ghi lại "id" mới vào @bookingId để Admin xác nhận / hủy ở phần dưới
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "roomId": 1,
+  "checkIn": "2027-01-10",
+  "checkOut": "2027-01-12",
+  "numberOfGuests": 2,
+  "guestName": "Nguyễn Văn An",
+  "guestPhone": "0912345678",
+  "guestEmail": "an@gmail.com"
+}
+
+### 25. Xóa tài khoản khi còn đơn sắp tới (đơn vừa đặt ở bước 24) -> lỗi
+###     Lưu ý: KHÔNG chạy khi khách không còn đơn nào sắp tới – tài khoản sẽ bị xóa thật
+DELETE {{host}}/users/profile
+
+### 26. Đăng xuất
+POST {{host}}/auth/logout
+
+### ---------------- ADMIN ----------------
+
+### 27. Đăng nhập Admin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gmail.com",
+  "password": "123456"
+}
+
+### 28. Dashboard (số đơn theo từng trạng thái, doanh thu = đã xác nhận + hoàn thành)
+GET {{host}}/admin/stats
+
+### 29. Danh sách phòng (Admin thấy cả phòng INACTIVE)
+GET {{host}}/rooms
+
+### 30. Thêm phòng
+POST {{host}}/rooms
+Content-Type: application/json
+
+{
+  "roomNumber": "401",
+  "roomType": "Deluxe",
+  "price": 1300000,
+  "capacity": 3,
+  "description": "Phòng Deluxe tầng 4, view biển",
+  "amenities": "Wifi miễn phí, Điều hòa, Smart TV, Ban công",
+  "image": "https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=800",
+  "status": "AVAILABLE"
+}
+
+### 31. Thêm phòng – lỗi giá <= 0
+POST {{host}}/rooms
+Content-Type: application/json
+
+{
+  "roomNumber": "402",
+  "roomType": "Deluxe",
+  "price": 0,
+  "capacity": 2,
+  "status": "AVAILABLE"
+}
+
+### 32. Sửa phòng id = 1 (đổi giá và trạng thái)
+PUT {{host}}/rooms/1
+Content-Type: application/json
+
+{
+  "roomNumber": "101",
+  "roomType": "Standard",
+  "price": 550000,
+  "capacity": 2,
+  "description": "Phòng tiêu chuẩn ấm cúng, 1 giường đôi.",
+  "amenities": "Wifi miễn phí, Điều hòa, TV",
+  "image": "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800",
+  "status": "AVAILABLE"
+}
+
+### 33. Xóa phòng đã có đơn (id = 3) -> chỉ chuyển INACTIVE
+DELETE {{host}}/rooms/3
+
+### 34. Upload ảnh (đổi đường dẫn file ảnh cho đúng máy bạn)
+POST {{host}}/rooms/upload
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="room.jpg"
+Content-Type: image/jpeg
+
+< C:/Users/Public/Pictures/room.jpg
+--boundary--
+
+### 35. Tất cả đơn
+GET {{host}}/bookings
+
+### 36. Tìm đơn theo mã (gõ 1 phần)
+GET {{host}}/bookings/search?code=BK202611
+
+### 37. Xác nhận đơn đang chờ (đơn đặt ở bước 24) -> status = "CONFIRMED" + thông báo cho khách
+PUT {{host}}/bookings/{{bookingId}}/confirm
+
+### 38. Xác nhận lại đơn đã xác nhận -> lỗi "Chỉ xác nhận được đơn đang chờ xác nhận"
+PUT {{host}}/bookings/{{bookingId}}/confirm
+
+### 39. Hoàn thành đơn khi chưa tới ngày check-out -> lỗi
+PUT {{host}}/bookings/{{bookingId}}/complete
+
+### 40. Hủy đơn KHÔNG nhập lý do -> lỗi "Vui lòng nhập lý do hủy"
+PUT {{host}}/bookings/{{bookingId}}/cancel
+Content-Type: application/json
+
+{
+  "reason": ""
+}
+
+### 41. Hủy đơn có lý do -> status = "CANCELLED", cancelReason được lưu + thông báo kèm lý do cho khách
+PUT {{host}}/bookings/{{bookingId}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Phòng bảo trì đột xuất trong thời gian quý khách đặt"
+}
+
+### 42. Từ chối đơn đang chờ (đơn mẫu id = 4, PENDING) -> thông báo "bị từ chối. Lý do: ..."
+PUT {{host}}/bookings/4/cancel
+Content-Type: application/json
+
+{
+  "reason": "Khách sạn đã kín phòng trong thời gian này"
+}
+
+### 43. Hoàn thành đơn đã xác nhận và đã qua ngày check-out (đơn mẫu id = 2) -> status = "COMPLETED"
+PUT {{host}}/bookings/2/complete
+
+### 44. Admin gọi API hủy đơn của khách hàng -> lỗi 403 "Chức năng này chỉ dành cho khách hàng"
+PUT {{host}}/bookings/my-bookings/2/cancel
+
+### 45. Xem tất cả đánh giá của khách hàng
+GET {{host}}/admin/reviews
+
+### 46. Xóa đơn chưa hủy (id = 3) -> lỗi
+DELETE {{host}}/bookings/3
+
+### 47. Xóa đơn đã hủy (id = 5) -> thành công
+DELETE {{host}}/bookings/5
+
+### 48. Đăng xuất Admin
+POST {{host}}/auth/logout
+
+### ---------------- KHÁCH HÀNG ĐÁNH GIÁ (sau khi Admin hoàn thành đơn id = 2 ở bước 43) ----------------
+
+### 49. Đăng nhập lại khách hàng
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "an@gmail.com",
+  "password": "123456"
+}
+
+### 50. Đánh giá đơn đã hoàn thành (id = 2) -> thành công
+POST {{host}}/bookings/my-bookings/2/review
+Content-Type: application/json
+
+{
+  "rating": 4,
+  "comment": "Phòng sạch sẽ, nhân viên thân thiện"
+}
+
+### 51. Đánh giá lần 2 -> lỗi "Bạn đã đánh giá đơn này rồi"
+POST {{host}}/bookings/my-bookings/2/review
+Content-Type: application/json
+
+{
+  "rating": 5
+}
+
+### 52. Số sao ngoài 1-5 -> lỗi "Số sao từ 1 đến 5"
+POST {{host}}/bookings/my-bookings/2/review
+Content-Type: application/json
+
+{
+  "rating": 6
+}
+
+### 53. Xem lại thông báo: xác nhận, hủy kèm lý do, hoàn thành...
+GET {{host}}/notifications

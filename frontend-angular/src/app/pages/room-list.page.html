@@ -1,0 +1,33 @@
+<div class="container py-4">
+  <!-- Ô tìm kiếm, điền sẵn giá trị đang tìm -->
+  <div class="mb-4">
+    <app-search-box [initCheckIn]="checkIn()" [initCheckOut]="checkOut()" [initGuests]="guests()" />
+  </div>
+
+  <h2 class="section-title">{{ isSearching() ? 'Phòng còn trống' : 'Tất cả phòng' }}</h2>
+  @if (isSearching()) {
+    <p class="text-muted">
+      Từ <strong>{{ checkIn() | vnDate }}</strong> đến <strong>{{ checkOut() | vnDate }}</strong>
+      cho <strong>{{ guests() || 1 }}</strong> người
+    </p>
+  }
+
+  <!-- 3 trạng thái: đang tải / lỗi / có dữ liệu -->
+  @if (loading()) {
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+  } @else if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else if (rooms().length === 0) {
+    <div class="alert alert-warning">
+      {{ isSearching() ? 'Không còn phòng trống trong khoảng thời gian này. Vui lòng chọn ngày khác.' : 'Chưa có phòng nào.' }}
+    </div>
+  } @else {
+    <div class="row g-4">
+      @for (room of rooms(); track room.id) {
+        <div class="col-md-6 col-lg-4">
+          <app-room-card [room]="room" [query]="query()" />
+        </div>
+      }
+    </div>
+  }
+</div>

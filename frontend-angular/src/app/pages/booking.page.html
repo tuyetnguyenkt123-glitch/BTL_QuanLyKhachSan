@@ -1,0 +1,109 @@
+@if (loadError()) {
+  <div class="container py-5">
+    <div class="alert alert-danger">{{ loadError() }}</div>
+    <a routerLink="/rooms" class="btn btn-outline-primary">Chọn phòng</a>
+  </div>
+} @else if (!room()) {
+  <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+} @else if (room()!.status !== 'AVAILABLE') {
+  <!-- Phòng đang bảo trì / ngừng kinh doanh thì không cho đặt -->
+  <div class="container py-5">
+    <div class="alert alert-warning">Phòng {{ room()!.roomNumber }} hiện không nhận đặt.</div>
+    <a routerLink="/rooms" class="btn btn-outline-primary">Chọn phòng khác</a>
+  </div>
+} @else {
+  <div class="container py-4">
+    <h2 class="section-title">Đặt phòng</h2>
+
+    <form (ngSubmit)="handleSubmit()">
+      <div class="row g-4">
+        <!-- ===== CỘT TRÁI: FORM ===== -->
+        <div class="col-lg-7">
+          <div class="card form-card">
+            <div class="card-body p-4">
+              @if (error()) {
+                <div class="alert alert-danger">{{ error() }}</div>
+              }
+
+              <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill me-2"></i>Thông tin khách</h5>
+              <div class="row g-3 mb-4">
+                <div class="col-12">
+                  <label class="form-label">Họ tên</label>
+                  <input name="guestName" class="form-control" [(ngModel)]="form.guestName" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Số điện thoại</label>
+                  <input name="guestPhone" class="form-control" [(ngModel)]="form.guestPhone" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Email</label>
+                  <input name="guestEmail" type="email" class="form-control" [(ngModel)]="form.guestEmail" />
+                </div>
+              </div>
+
+              <h5 class="fw-bold mb-3"><i class="bi bi-calendar-range me-2"></i>Thời gian lưu trú</h5>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Check-in</label>
+                  <app-date-input name="checkIn" [min]="today"
+                    [ngModel]="checkIn()" (ngModelChange)="onDateChange('checkIn', $event)" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Check-out</label>
+                  <app-date-input name="checkOut" [min]="checkIn()"
+                    [ngModel]="checkOut()" (ngModelChange)="onDateChange('checkOut', $event)" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Số người</label>
+                  <input name="numberOfGuests" type="number" class="form-control" min="1" [max]="room()!.capacity"
+                    [ngModel]="numberOfGuests()" (ngModelChange)="numberOfGuests.set($event)" />
+                </div>
+              </div>
+
+              <!-- Kết quả kiểm tra phòng trống -->
+              @if (checkMessage()) {
+                <div class="mt-3 small"
+                  [class.text-success]="available() === true"
+                  [class.text-danger]="available() === false"
+                  [class.text-muted]="available() === null">
+                  <i class="bi me-1"
+                    [class.bi-check-circle-fill]="available() === true"
+                    [class.bi-x-circle-fill]="available() === false"
+                    [class.bi-info-circle]="available() === null"></i>
+                  {{ checkMessage() }}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CỘT PHẢI: TÓM TẮT ĐƠN ===== -->
+        <div class="col-lg-5">
+          <div class="card booking-box">
+            <img [src]="imageUrl()" class="card-img-top room-img" [alt]="room()!.roomType" />
+            <div class="card-body">
+              <h5 class="fw-bold mb-1">Phòng {{ room()!.roomType }} #{{ room()!.roomNumber }}</h5>
+              <p class="text-muted small mb-3"><i class="bi bi-people me-1"></i>Tối đa {{ room()!.capacity }} người</p>
+
+              <div class="d-flex justify-content-between mb-2">
+                <span>Giá mỗi đêm</span><span>{{ room()!.price | price }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Số đêm</span><span>{{ nights() > 0 ? nights() : '—' }}</span>
+              </div>
+              <div class="d-flex justify-content-between border-top pt-2 mb-3">
+                <strong>Tổng tiền</strong>
+                <strong class="text-danger fs-5">{{ nights() > 0 ? (room()!.price * nights() | price) : '—' }}</strong>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2" [disabled]="submitting() || available() === false">
+                {{ submitting() ? 'Đang xử lý...' : 'Xác nhận đặt phòng' }}
+              </button>
+              <p class="text-muted small text-center mt-2 mb-0">Thanh toán khi nhận phòng – không cần trả trước</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+}

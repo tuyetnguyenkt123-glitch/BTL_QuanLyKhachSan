@@ -1,0 +1,43 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+      <div class="card form-card">
+        <div class="card-body p-4">
+          <h3 class="text-center fw-bold mb-4">Đăng ký tài khoản</h3>
+
+          @if (error()) {
+            <div class="alert alert-danger">{{ error() }}</div>
+          }
+
+          <form (ngSubmit)="handleSubmit()">
+            <div class="mb-3">
+              <label class="form-label">Họ tên</label>
+              <input name="fullName" class="form-control" [(ngModel)]="form.fullName" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input name="email" type="email" class="form-control" [(ngModel)]="form.email" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Số điện thoại</label>
+              <input name="phone" class="form-control" [(ngModel)]="form.phone" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Mật khẩu</label>
+              <input name="password" type="password" class="form-control" placeholder="Tối thiểu 6 ký tự" [(ngModel)]="form.password" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nhập lại mật khẩu</label>
+              <input name="confirmPassword" type="password" class="form-control" [(ngModel)]="form.confirmPassword" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100" [disabled]="loading()">
+              {{ loading() ? 'Đang xử lý...' : 'Đăng ký' }}
+            </button>
+          </form>
+
+          <p class="text-center mt-3 mb-0">Đã có tài khoản? <a routerLink="/login">Đăng nhập</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

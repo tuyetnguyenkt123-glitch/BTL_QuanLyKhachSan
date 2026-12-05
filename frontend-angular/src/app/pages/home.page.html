@@ -1,0 +1,50 @@
+<!-- ===== BANNER + Ô TÌM KIẾM ===== -->
+<section class="hero">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Kỳ nghỉ trọn vẹn bắt đầu từ đây</h1>
+    <p class="lead mb-4">Đặt phòng nhanh chóng – Giá tốt mỗi ngày – Xác nhận ngay lập tức</p>
+    <app-search-box />
+  </div>
+</section>
+
+<!-- ===== GIỚI THIỆU ===== -->
+<section class="container mt-5">
+  <div class="row align-items-center g-4">
+    <div class="col-md-6">
+      <h2 class="section-title">Chào mừng đến với Sunrise Hotel</h2>
+      <p>
+        Sunrise Hotel nằm ở trung tâm thành phố với hệ thống phòng nghỉ hiện đại, từ phòng
+        Standard tiết kiệm đến Suite cao cấp. Chúng tôi mang đến cho bạn không gian thoải mái,
+        dịch vụ chu đáo và trải nghiệm đặt phòng trực tuyến nhanh chóng.
+      </p>
+      <a routerLink="/rooms" class="btn btn-outline-primary">Xem tất cả phòng <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="col-md-6">
+      <div class="row g-3">
+        @for (f of features; track f.title) {
+          <div class="col-6">
+            <div class="feature-box">
+              <i class="bi fs-2" [class]="f.icon"></i>
+              <h6 class="fw-bold mt-2 mb-1">{{ f.title }}</h6>
+              <p class="small text-muted mb-0">{{ f.text }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PHÒNG NỔI BẬT ===== -->
+@if (rooms().length > 0) {
+  <section class="container mt-5">
+    <h2 class="section-title">Phòng nổi bật</h2>
+    <div class="row g-4">
+      @for (room of rooms(); track room.id) {
+        <div class="col-md-6 col-lg-4">
+          <app-room-card [room]="room" />
+        </div>
+      }
+    </div>
+  </section>
+}

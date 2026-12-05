@@ -1,0 +1,129 @@
+<div class="container py-4">
+  <h2 class="section-title">Lịch sử đặt phòng</h2>
+
+  @if (loading()) {
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+  }
+  @if (!loading() && error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  @if (message()) {
+    <div class="alert alert-success">{{ message() }}</div>
+  }
+
+  @if (!loading() && !error() && bookings().length === 0) {
+    <div class="alert alert-info">Bạn chưa có đơn đặt phòng nào. <a routerLink="/rooms">Đặt phòng ngay</a></div>
+  }
+
+  @if (!loading() && bookings().length > 0) {
+    <div class="card form-card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Mã đặt phòng</th>
+              <th>Phòng</th>
+              <th>Check-in</th>
+              <th>Check-out</th>
+              <th>Số người</th>
+              <th class="text-end">Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th class="text-center">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of bookings(); track b.id) {
+              <tr>
+                <td>
+                  <!-- Bấm mã -> xem chi tiết ở trang tra cứu -->
+                  <a routerLink="/booking-search" [queryParams]="{ code: b.bookingCode }" class="fw-semibold">{{ b.bookingCode }}</a>
+                </td>
+                <td>{{ b.room.roomType }} {{ b.room.roomNumber }}</td>
+                <td>{{ b.checkIn | vnDate }}</td>
+                <td>{{ b.checkOut | vnDate }}</td>
+                <td>{{ b.numberOfGuests }}</td>
+                <td class="text-end">{{ b.totalPrice | price }}</td>
+                <td>
+                  <span class="badge" [class]="'bg-' + STATUS[b.status].color">{{ STATUS[b.status].label }}</span>
+                  @if (b.cancelReason) {
+                    <div class="small text-danger mt-1" style="max-width: 220px">Lý do: {{ b.cancelReason }}</div>
+                  }
+                  @if (b.review) {
+                    <div class="mt-1" [title]="b.review.comment || ''">
+                      <app-star-rating [value]="b.review.rating" size="0.85rem" />
+                    </div>
+                  }
+                </td>
+                <td class="text-center text-nowrap">
+                  <div class="d-flex gap-1 justify-content-center">
+                    @if (canCancel(b)) {
+                      <button class="btn btn-sm btn-outline-danger" (click)="cancelTarget.set(b)">
+                        <i class="bi bi-x-circle"></i> Hủy phòng
+                      </button>
+                    }
+                    @if (canRebook(b)) {
+                      <button class="btn btn-sm btn-outline-primary" (click)="handleRebook(b)">
+                        <i class="bi bi-arrow-repeat"></i> Đặt lại
+                      </button>
+                    }
+                    @if (canReview(b)) {
+                      <button class="btn btn-sm btn-warning" (click)="openReview(b)">
+                        <i class="bi bi-star"></i> Đánh giá
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- ===== HỘP THOẠI XÁC NHẬN HỦY ===== -->
+  @if (cancelTarget(); as target) {
+    <app-modal title="Hủy đặt phòng" (closed)="closeModals()">
+      @if (modalError()) {
+        <div class="alert alert-danger">{{ modalError() }}</div>
+      }
+      <p class="mb-1">Bạn có chắc muốn hủy đơn <strong>{{ target.bookingCode }}</strong>?</p>
+      <p class="text-muted small mb-0">
+        Phòng {{ target.room.roomType }} {{ target.room.roomNumber }} · {{ target.checkIn | vnDate }} – {{ target.checkOut | vnDate }}
+      </p>
+      <div modal-footer>
+        <button class="btn btn-secondary me-2" (click)="closeModals()" [disabled]="submitting()">Không</button>
+        <button class="btn btn-danger" (click)="handleConfirmCancel()" [disabled]="submitting()">
+          {{ submitting() ? 'Đang hủy...' : 'Đồng ý hủy' }}
+        </button>
+      </div>
+    </app-modal>
+  }
+
+  <!-- ===== HỘP THOẠI ĐÁNH GIÁ ===== -->
+  @if (reviewTarget(); as target) {
+    <app-modal [title]="'Đánh giá đơn ' + target.bookingCode" (closed)="closeModals()">
+      @if (modalError()) {
+        <div class="alert alert-danger">{{ modalError() }}</div>
+      }
+      <p class="text-muted small">
+        Phòng {{ target.room.roomType }} {{ target.room.roomNumber }} · {{ target.checkIn | vnDate }} – {{ target.checkOut | vnDate }}
+      </p>
+      <div class="mb-3">
+        <label class="form-label d-block">Mức độ hài lòng</label>
+        <app-star-rating [value]="rating()" [editable]="true" size="1.8rem" (changed)="rating.set($event)" />
+      </div>
+      <div>
+        <label class="form-label">Nhận xét</label>
+        <textarea class="form-control" rows="4" maxlength="1000" name="comment"
+          placeholder="Chia sẻ trải nghiệm của bạn tại Sunrise Hotel..." [(ngModel)]="comment"></textarea>
+      </div>
+      <div modal-footer>
+        <button class="btn btn-secondary me-2" (click)="closeModals()" [disabled]="submitting()">Đóng</button>
+        <button class="btn btn-primary" (click)="handleSubmitReview()" [disabled]="submitting()">
+          {{ submitting() ? 'Đang gửi...' : 'Gửi đánh giá' }}
+        </button>
+      </div>
+    </app-modal>
+  }
+</div>

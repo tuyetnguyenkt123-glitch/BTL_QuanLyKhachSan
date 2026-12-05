@@ -1,0 +1,14 @@
+# Backend
+backend/target/
+backend/uploads/
+*.iml
+.idea/
+
+# Frontend
+node_modules/
+frontend-angular/dist/
+frontend-angular/.angular/
+
+# Khác
+.vscode/
+*.log

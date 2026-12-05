@@ -1,0 +1,27 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <h2 class="section-title">Tra cứu đơn đặt phòng</h2>
+      <p class="text-muted">Nhập mã đặt phòng bạn nhận được sau khi đặt (VD: BK20261110001).</p>
+
+      <form class="d-flex gap-2 mb-4" (ngSubmit)="handleSubmit()">
+        <input class="form-control" name="code" placeholder="Nhập mã đặt phòng" [(ngModel)]="code" />
+        <button class="btn btn-primary text-nowrap" type="submit" [disabled]="loading()">
+          <i class="bi bi-search me-1"></i>Tra cứu
+        </button>
+      </form>
+
+      @if (loading()) {
+        <div class="text-center py-3"><div class="spinner-border text-primary"></div></div>
+      } @else if (error()) {
+        <div class="alert alert-danger">{{ error() }}</div>
+      } @else if (booking(); as booking) {
+        <div class="card form-card">
+          <div class="card-body p-4">
+            <app-booking-info [booking]="booking" />
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>
