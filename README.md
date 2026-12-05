@@ -80,7 +80,6 @@ Get-NetTCPConnection -LocalPort 8080,4200 -State Listen | ForEach-Object { Stop-
 
 - Sau khi backend khởi động lại, phiên đăng nhập cũ mất → đăng nhập lại trên web.
 
-## 7. Tài liệu
+## 7. Test API
 
-- `docs/01_PHAN_TICH_THIET_KE.md` – phân tích thiết kế, luồng nghiệp vụ, API, database
 - `backend/api-test.http` – bộ request test API (REST Client trong VS Code / IntelliJ)
