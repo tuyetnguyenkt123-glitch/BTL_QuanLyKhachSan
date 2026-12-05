@@ -30,6 +30,14 @@ ALTER ROLE db_owner ADD MEMBER hotel_user;
 
 > DB đã tạo từ bản cũ (chưa có trạng thái COMPLETED, bảng reviews, notifications) → chạy thêm `migration_v2.sql`, dữ liệu cũ được giữ nguyên.
 
+## Chạy nhanh trên Windows
+
+- **Chạy cả project:** bấm đúp `run-project.bat` → mở 2 cửa sổ (backend 8080, frontend 4200), đợi ~30 giây rồi vào http://localhost:4200
+- **Dừng:** đóng 2 cửa sổ đó hoặc bấm đúp `stop-project.bat`
+- Chạy riêng từng phần: `run-backend.bat`, `run-frontend.bat`
+
+Cách chạy thủ công bằng lệnh ở mục 3 và 4 bên dưới.
+
 ## 3. Chạy backend
 
 ```bash

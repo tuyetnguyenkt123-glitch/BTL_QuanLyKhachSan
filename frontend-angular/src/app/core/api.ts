@@ -11,12 +11,15 @@ export const API_URL = BACKEND_URL + '/api';
  */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
+    // status 0 = không nhận được phản hồi (backend chưa chạy / mất mạng / bị chặn CORS).
+    // Kiểm tra TRƯỚC, vì lúc này error.error là lỗi của trình duyệt (VD: "Failed to fetch"),
+    // không phải MessageResponse của backend.
+    if (error.status === 0) {
+      return 'Không kết nối được tới server. Hãy kiểm tra backend đã chạy chưa.';
+    }
     const body = error.error as MessageResponse | null;
     if (body?.message) {
       return body.message;
-    }
-    if (error.status === 0) {
-      return 'Không kết nối được tới server. Hãy kiểm tra backend đã chạy chưa.';
     }
   }
   return 'Có lỗi xảy ra, vui lòng thử lại';
